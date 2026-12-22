@@ -1,40 +1,53 @@
 #!/usr/bin/env python3
-"""Aggiorna i file JSON compatti in /data/ dai portali Open Data italiani."""
+"""Verifica aggiornamenti sui cataloghi Open Data italiani (dati.gov.it / Eurostat) e compatta /data/."""
 import json
 import urllib.request
-from datetime import date
 from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
-
-def update_metadata_timestamp(filename: str) -> None:
-    path = DATA_DIR / filename
-    if not path.exists():
-        return
-    with path.open("r", encoding="utf-8") as f:
-        payload = json.load(f)
-    payload.setdefault("meta", {})["last_checked"] = date.today().isoformat()
-    with path.open("w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+DATI_GOV_PACKAGES = {
+    "bilancio_mef.json": "https://www.dati.gov.it/api/3/action/package_search?q=organization:ministero-dell-economia-e-delle-finanze&rows=1",
+    "coesione_2021_2027.json": "https://www.dati.gov.it/api/3/action/package_search?q=organization:pcm-opencoesione&rows=1",
+}
 
 
-def check_opencoesione_api() -> None:
-    url = "https://opencoesione.gov.it/api/programmi/?format=json&page_size=1"
+def fetch_latest_modified(api_url: str) -> str | None:
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "mef-per-tutti-bot/1.0"})
+        req = urllib.request.Request(
+            api_url,
+            headers={"User-Agent": "Mozilla/5.0 (compatible; mef-per-tutti/1.0)", "Accept": "application/json"},
+        )
         with urllib.request.urlopen(req, timeout=15) as resp:
-            if resp.status == 200:
-                print("API OpenCoesione raggiungibile.")
+            data = json.loads(resp.read().decode("utf-8"))
+            results = data.get("result", {}).get("results", [])
+            if results:
+                return str(results[0].get("metadata_modified", ""))[:10]
     except Exception as exc:
-        print(f"Avviso API OpenCoesione non raggiungibile: {exc}")
+        print(f"Avviso controllo {api_url}: {exc}")
+    return None
 
 
 def main() -> None:
-    check_opencoesione_api()
     for fname in ("bilancio_mef.json", "conti_ap_istat.json", "coesione_2021_2027.json"):
-        update_metadata_timestamp(fname)
-        print(f"Verificato e compattato {fname}")
+        path = DATA_DIR / fname
+        if not path.exists():
+            continue
+
+        with path.open("r", encoding="utf-8") as f:
+            payload = json.load(f)
+
+        if fname in DATI_GOV_PACKAGES:
+            remote_date = fetch_latest_modified(DATI_GOV_PACKAGES[fname])
+            if remote_date:
+                payload.setdefault("meta", {})["dati_gov_last_modified"] = remote_date
+
+        compact = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        if path.read_text(encoding="utf-8") != compact:
+            path.write_text(compact, encoding="utf-8")
+            print(f"Aggiornato {fname}")
+        else:
+            print(f"Nessuna modifica per {fname}")
 
 
 if __name__ == "__main__":
