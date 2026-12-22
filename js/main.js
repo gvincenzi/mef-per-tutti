@@ -669,6 +669,82 @@ async function loadCurrentScope() {
   }
 }
 
+/* ==========================================
+   CONDIVISIONE INTELLIGENTE
+   ========================================== */
+const SHARE_URL = 'https://gvincenzi.github.io/mef-per-tutti/';
+const shareTriggerBtn = document.getElementById('share-trigger-btn');
+const sharePopover = document.getElementById('share-popover');
+const shareCopyBtn = document.getElementById('share-copy-btn');
+const shareCopyLabel = document.getElementById('share-copy-label');
+
+function getSharePayload() {
+  const totalVal = currentData?.missionsData?.totals?.[selectedYear];
+  const totalDep = totalVal
+    ? `${fmtInt.format(Math.round(totalVal / 1e9))} Md€`
+    : '1.122 Md€';
+
+  return {
+    title: 'MEF per Tutti — Osservatorio sui conti pubblici italiani',
+    text: `Dove vanno i soldi pubblici? Esplora in diretta i ${totalDep} (${SCOPES[currentScope].label}) e le entrate pubbliche su MEF per Tutti`,
+    url: SHARE_URL,
+  };
+}
+
+function closeSharePopover() {
+  if (!sharePopover) return;
+  sharePopover.classList.remove('open');
+  sharePopover.setAttribute('aria-hidden', 'true');
+}
+
+if (shareTriggerBtn && sharePopover) {
+  shareTriggerBtn.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const payload = getSharePayload();
+
+    if (window.innerWidth <= 768 && navigator.share) {
+      try {
+        await navigator.share(payload);
+      } catch {
+        // Annullato dall'utente
+      }
+      return;
+    }
+
+    document.getElementById('share-x').href =
+      `https://twitter.com/intent/tweet?text=${encodeURIComponent(payload.text)}&url=${encodeURIComponent(payload.url)}`;
+    document.getElementById('share-linkedin').href =
+      `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(`${payload.text} ${payload.url}`)}`;
+    document.getElementById('share-whatsapp').href =
+      `https://wa.me/?text=${encodeURIComponent(`${payload.text} ${payload.url}`)}`;
+
+    const isOpen = sharePopover.classList.toggle('open');
+    sharePopover.setAttribute('aria-hidden', String(!isOpen));
+  });
+
+  shareCopyBtn?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(SHARE_URL);
+      shareCopyLabel.textContent = '✓ Link copiato!';
+      setTimeout(() => {
+        shareCopyLabel.textContent = 'Copia collegamento';
+        closeSharePopover();
+      }, 1400);
+    } catch {
+      window.prompt('Copia il collegamento:', SHARE_URL);
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.share-wrap')) closeSharePopover();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeSharePopover();
+  });
+}
+
+
 initTheme();
 initScopeSelector();
 loadCurrentScope();
