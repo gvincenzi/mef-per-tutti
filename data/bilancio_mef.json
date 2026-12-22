@@ -1,0 +1,175 @@
+{
+  "meta": {
+    "source": "Ministero dell'Economia e delle Finanze — Ragioneria Generale dello Stato (RGS)",
+    "dataset_dati_gov": "https://dati.gov.it/view-dataset/dataset?id=ministero-dell-economia-e-delle-finanze",
+    "updated": "2025-01-15",
+    "unit": "EUR",
+    "note": "Spese finali per Missione (al netto rimborso prestiti) ed Entrate finali del Bilancio dello Stato."
+  },
+  "years": [
+    { "year": 2023, "label": "Rendiconto 2023" },
+    { "year": 2024, "label": "Assestato 2024" },
+    { "year": 2025, "label": "Bilancio 2025" }
+  ],
+  "totals": {
+    "2023": 782400000000,
+    "2024": 805100000000,
+    "2025": 824600000000
+  },
+  "missions": [
+    {
+      "name": "Relazioni finanziarie con le autonomie territoriali",
+      "amounts": { "2023": 131200000000, "2024": 134500000000, "2025": 138400000000 },
+      "programmes": [
+        { "name": "Concorso dello Stato al finanziamento della spesa sanitaria (FSN)", "amounts": { "2023": 114800000000, "2024": 117900000000, "2025": 121300000000 } },
+        { "name": "Trasferimenti a Regioni, Province e Comuni", "amounts": { "2023": 164000000000, "2024": 16600000000, "2025": 17100000000 } }
+      ]
+    },
+    {
+      "name": "Politiche previdenziali",
+      "amounts": { "2023": 121800000000, "2024": 126400000000, "2025": 130900000000 },
+      "programmes": [
+        { "name": "Trasferimenti al sistema previdenziale e assistenziale (INPS)", "amounts": { "2023": 112500000000, "2024": 116800000000, "2025": 120900000000 } },
+        { "name": "Sostegno al reddito e decontribuzioni", "amounts": { "2023": 9300000000, "2024": 9600000000, "2025": 10000000000 } }
+      ]
+    },
+    {
+      "name": "Debito pubblico (Interessi e gestione)",
+      "amounts": { "2023": 81500000000, "2024": 91200000000, "2025": 98700000000 },
+      "programmes": [
+        { "name": "Interessi passivi su titoli del debito pubblico", "amounts": { "2023": 79800000000, "2024": 89400000000, "2025": 96800000000 } },
+        { "name": "Oneri accessori ed emissioni", "amounts": { "2023": 1700000000, "2024": 1800000000, "2025": 1900000000 } }
+      ]
+    },
+    {
+      "name": "Politiche economico-finanziarie e tutela finanza pubblica",
+      "amounts": { "2023": 68400000000, "2024": 66900000000, "2025": 65200000000 },
+      "programmes": [
+        { "name": "Regolazioni contabili, rimborsi e restituzioni fiscali", "amounts": { "2023": 41200000000, "2024": 39800000000, "2025": 38400000000 } },
+        { "name": "Contributo al bilancio dell'Unione Europea", "amounts": { "2023": 18900000000, "2024": 19100000000, "2025": 19400000000 } }
+      ]
+    },
+    {
+      "name": "Istruzione scolastica",
+      "amounts": { "2023": 52100000000, "2024": 53800000000, "2025": 55400000000 },
+      "programmes": [
+        { "name": "Istruzione primaria e secondaria (personale e istituti)", "amounts": { "2023": 47600000000, "2024": 49100000000, "2025": 50600000000 } },
+        { "name": "Edilizia scolastica e inclusione", "amounts": { "2023": 4500000000, "2024": 4700000000, "2025": 4800000000 } }
+      ]
+    },
+    {
+      "name": "Diritti sociali, politiche sociali e famiglia",
+      "amounts": { "2023": 49800000000, "2024": 51400000000, "2025": 53100000000 },
+      "programmes": [
+        { "name": "Trasferimenti assistenziali, invalidità e sostegno famiglie", "amounts": { "2023": 41500000000, "2024": 42800000000, "2025": 44200000000 } },
+        { "name": "Fondi per politiche sociali e non autosufficienza", "amounts": { "2023": 8300000000, "2024": 8600000000, "2025": 8900000000 } }
+      ]
+    },
+    {
+      "name": "Difesa e sicurezza del territorio",
+      "amounts": { "2023": 27800000000, "2024": 29500000000, "2025": 31800000000 },
+      "programmes": [
+        { "name": "Forze Armate, ammodernamento e missioni", "amounts": { "2023": 20400000000, "2024": 21800000000, "2025": 23700000000 } },
+        { "name": "Arma dei Carabinieri (tutela e sicurezza)", "amounts": { "2023": 7400000000, "2024": 7700000000, "2025": 8100000000 } }
+      ]
+    },
+    {
+      "name": "Ordine pubblico e sicurezza",
+      "amounts": { "2023": 24900000000, "2024": 25800000000, "2025": 26700000000 },
+      "programmes": [
+        { "name": "Polizia di Stato, Guardia di Finanza e Vigili del Fuoco", "amounts": { "2023": 24900000000, "2024": 25800000000, "2025": 26700000000 } }
+      ]
+    },
+    {
+      "name": "Infrastrutture pubbliche e logistica",
+      "amounts": { "2023": 21400000000, "2024": 22500000000, "2025": 23400000000 },
+      "programmes": [
+        { "name": "Reti ferroviarie, stradali e trasporto pubblico locale", "amounts": { "2023": 21400000000, "2024": 22500000000, "2025": 23400000000 } }
+      ]
+    },
+    {
+      "name": "Ricerca, innovazione e Università",
+      "amounts": { "2023": 23200000000, "2024": 24100000000, "2025": 25100000000 },
+      "programmes": [
+        { "name": "Sistema universitario e diritto allo studio", "amounts": { "2023": 10200000000, "2024": 10600000000, "2025": 11100000000 } },
+        { "name": "Enti di ricerca e incentivi all'innovazione", "amounts": { "2023": 13000000000, "2024": 13500000000, "2025": 14000000000 } }
+      ]
+    },
+    {
+      "name": "Tutela della salute (quota diretta Stato)",
+      "amounts": { "2023": 13100000000, "2024": 13500000000, "2025": 13900000000 },
+      "programmes": [
+        { "name": "Prevenzione, ricerca sanitaria e vigilanza farmaci", "amounts": { "2023": 13100000000, "2024": 13500000000, "2025": 13900000000 } }
+      ]
+    },
+    {
+      "name": "Sviluppo sostenibile, ambiente e territorio",
+      "amounts": { "2023": 10800000000, "2024": 11200000000, "2025": 11600000000 },
+      "programmes": [
+        { "name": "Transizione ecologica, dissesto idrogeologico e parchi", "amounts": { "2023": 10800000000, "2024": 11200000000, "2025": 11600000000 } }
+      ]
+    },
+    {
+      "name": "Altre missioni (Giustizia, Cultura, Esteri, Agricoltura, Lavoro)",
+      "amounts": { "2023": 156400000000, "2024": 149300000000, "2025": 149400000000 },
+      "programmes": [
+        { "name": "Giustizia, affari esteri, beni culturali, politiche agricole e lavoro", "amounts": { "2023": 156400000000, "2024": 149300000000, "2025": 149400000000 } }
+      ]
+    }
+  ],
+  "recettes": {
+    "total": 686400000000,
+    "totalBrut": 724800000000,
+    "remboursements": 38400000000,
+    "families": [
+      {
+        "name": "IRPEF (Imposta sul reddito delle persone fisiche)",
+        "amount": 226500000000,
+        "details": [
+          { "name": "Ritenute su redditi da lavoro dipendente e pensioni", "amount": 184200000000 },
+          { "name": "Autoliquidazione e acconti lavoro autonomo", "amount": 42300000000 }
+        ]
+      },
+      {
+        "name": "IVA (Imposta sul valore aggiunto)",
+        "amount": 173800000000,
+        "details": [
+          { "name": "IVA sugli scambi interni", "amount": 152400000000 },
+          { "name": "IVA sulle importazioni", "amount": 21400000000 }
+        ]
+      },
+      {
+        "name": "IRES (Imposta sul reddito delle società)",
+        "amount": 49800000000,
+        "details": [
+          { "name": "Versamenti ordinari e ritenute sui capitali", "amount": 49800000000 }
+        ]
+      },
+      {
+        "name": "Accise su energia, carburanti e tabacchi",
+        "amount": 35600000000,
+        "details": [
+          { "name": "Accisa sui prodotti energetici e oli minerali", "amount": 24800000000 },
+          { "name": "Accisa sui tabacchi lavorati", "amount": 10800000000 }
+        ]
+      },
+      {
+        "name": "Altri tributi (Bollo, Registro, Giochi, Sostitutive)",
+        "amount": 92400000000,
+        "details": [
+          { "name": "Imposte sostitutive su risparmio e capitali", "amount": 38200000000 },
+          { "name": "Lotto, lotterie, apparecchi da intrattenimento", "amount": 16500000000 },
+          { "name": "Imposte di registro, bollo e successioni", "amount": 37700000000 }
+        ]
+      },
+      {
+        "name": "Entrate extra-tributarie, dividendi e fondi UE",
+        "amount": 146700000000,
+        "details": [
+          { "name": "Trasferimenti UE (PNRR e Fondi strutturali)", "amount": 68400000000 },
+          { "name": "Dividendi da partecipate pubbliche, canoni e sanzioni", "amount": 78300000000 }
+        ]
+      }
+    ]
+  }
+}
