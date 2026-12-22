@@ -83,12 +83,15 @@ def fallback_eurostat_istat(payload: dict) -> bool:
     for sector in ("S13", "S1314"):
         if sector not in payload:
             continue
+        target_year = str(payload[sector]["year"])
+        query_year = target_year if target_year in years else years[-1]
         te = get_jsonstat_val(
-            estat, {"freq": "A", "unit": "MIO_EUR", "sector": sector, "na_item": "TE", "geo": "IT", "time": latest_y}
+            estat, {"freq": "A", "unit": "MIO_EUR", "sector": sector, "na_item": "TE", "geo": "IT", "time": query_year}
         )
         tr = get_jsonstat_val(
-            estat, {"freq": "A", "unit": "MIO_EUR", "sector": sector, "na_item": "TR", "geo": "IT", "time": latest_y}
+            estat, {"freq": "A", "unit": "MIO_EUR", "sector": sector, "na_item": "TR", "geo": "IT", "time": query_year}
         )
+
         target_year = str(payload[sector]["year"])
         if te and tr:
             payload[sector]["totals"][target_year] = int(round(te))
