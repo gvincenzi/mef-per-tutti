@@ -6,6 +6,7 @@ Aggiornamento Open Data per MEF per Tutti:
 """
 import json
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -20,6 +21,10 @@ DATI_GOV_ORGS = {
 ESTAT_MAIN_IT = (
     "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10a_main"
     "?geo=IT&unit=MIO_EUR&sector=S13&sector=S1314&na_item=TE&na_item=TR&lastTimePeriod=2"
+)
+
+ESTAT_EXP_BASE = (
+    "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10a_exp"
 )
 
 
@@ -65,19 +70,70 @@ def get_jsonstat_val(ds: dict, coords: dict) -> float | None:
     return float(val) * 1e6 if isinstance(val, (int, float)) else None
 
 
+def build_cofog_url(cofog_codes: list[str]) -> str:
+    params: list[tuple[str, str]] = [
+        ("geo", "IT"),
+        ("unit", "MIO_EUR"),
+        ("sector", "S13"),
+        ("sector", "S1314"),
+        ("na_item", "TE"),
+        ("lastTimePeriod", "3"),
+    ]
+    for code in sorted(set(cofog_codes)):
+        params.append(("cofog99", code))
+    return f"{ESTAT_EXP_BASE}?{urllib.parse.urlencode(params)}"
+
+
+def rescale_subfunctions(mission: dict, target_year: str, old_val: int, new_val: int) -> None:
+    subs = mission.get("subFunctions") or []
+    if not subs or old_val <= 0:
+        return
+    if len(subs) == 1:
+        subs[0].setdefault("amounts", {})[target_year] = new_val
+        return
+
+    ratio = new_val / old_val
+    running_sum = 0
+    for idx, sub in enumerate(subs):
+        sub_amounts = sub.setdefault("amounts", {})
+        if idx == len(subs) - 1:
+            sub_amounts[target_year] = max(0, new_val - running_sum)
+        else:
+            scaled = int(round(sub_amounts.get(target_year, 0) * ratio))
+            sub_amounts[target_year] = scaled
+            running_sum += scaled
+
+
 def fallback_eurostat_istat(payload: dict) -> bool:
     print("[Fallback Eurostat] Recupero conti ISTAT (geo=IT, S13 & S1314)...")
     try:
         estat = http_get_json(ESTAT_MAIN_IT, timeout=20)
     except Exception as exc:
-        print(f"[Fallback Eurostat] Non raggiungibile: {exc}")
+        print(f"[Fallback Eurostat] gov_10a_main non raggiungibile: {exc}")
         return False
+
+    cofog_codes = [
+        m["code"]
+        for sector in ("S13", "S1314")
+        for m in payload.get(sector, {}).get("missions", [])
+        if m.get("code")
+    ]
+    estat_exp = None
+    if cofog_codes:
+        try:
+            estat_exp = http_get_json(build_cofog_url(cofog_codes), timeout=20)
+        except Exception as exc:
+            print(f"[Fallback Eurostat] gov_10a_exp non raggiungibile: {exc}")
 
     years = sorted(estat.get("dimension", {}).get("time", {}).get("category", {}).get("index", {}).keys())
     if not years:
         return False
 
-    latest_y = years[-1]
+    exp_years = (
+        sorted(estat_exp.get("dimension", {}).get("time", {}).get("category", {}).get("index", {}).keys())
+        if estat_exp
+        else []
+    )
     updated = False
 
     for sector in ("S13", "S1314"):
@@ -85,6 +141,7 @@ def fallback_eurostat_istat(payload: dict) -> bool:
             continue
         target_year = str(payload[sector]["year"])
         query_year = target_year if target_year in years else years[-1]
+
         te = get_jsonstat_val(
             estat, {"freq": "A", "unit": "MIO_EUR", "sector": sector, "na_item": "TE", "geo": "IT", "time": query_year}
         )
@@ -92,12 +149,38 @@ def fallback_eurostat_istat(payload: dict) -> bool:
             estat, {"freq": "A", "unit": "MIO_EUR", "sector": sector, "na_item": "TR", "geo": "IT", "time": query_year}
         )
 
-        target_year = str(payload[sector]["year"])
         if te and tr:
             payload[sector]["totals"][target_year] = int(round(te))
             payload[sector]["recettes"]["total"] = int(round(tr))
             payload[sector]["recettes"]["totalBrut"] = int(round(tr))
             updated = True
+
+        # Riallineamento delle singole voci COFOG da gov_10a_exp
+        if estat_exp and exp_years:
+            exp_query_year = query_year if query_year in exp_years else exp_years[-1]
+            for mission in payload[sector].get("missions", []):
+                code = mission.get("code")
+                if not code:
+                    continue
+                val = get_jsonstat_val(
+                    estat_exp,
+                    {
+                        "freq": "A",
+                        "unit": "MIO_EUR",
+                        "sector": sector,
+                        "cofog99": code,
+                        "na_item": "TE",
+                        "geo": "IT",
+                        "time": exp_query_year,
+                    },
+                )
+                if val is not None and val > 0:
+                    amounts = mission.setdefault("amounts", {})
+                    old_val = amounts.get(target_year, 0)
+                    new_val = int(round(val))
+                    amounts[target_year] = new_val
+                    rescale_subfunctions(mission, target_year, old_val, new_val)
+                    updated = True
 
     if updated and estat.get("updated"):
         payload.setdefault("meta", {})["eurostat_fallback_updated"] = str(estat["updated"])[:10]
@@ -120,7 +203,7 @@ def main() -> None:
         elif fname == "conti_ap_istat.json":
             # 2. Fallback Eurostat per i conti ISTAT S13 / S1314
             if fallback_eurostat_istat(payload):
-                print(f"[{fname}] Totali aggiornati tramite fallback Eurostat (dati ISTAT).")
+                print(f"[{fname}] Totali e voci COFOG aggiornati tramite fallback Eurostat (dati ISTAT).")
 
         compact = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
         if path.read_text(encoding="utf-8") != compact:
